@@ -38,6 +38,22 @@ needed to learn a demo's name.
    snapshot. The browser's only job is to draw it. All the physics is Python.
 4. Turning a knob sends one small message back. Nothing reloads.
 
+## The equation sheet
+
+The button on the right of every page slides out a reference sheet — mechanics,
+waves, thermodynamics, electromagnetism, relativity, quantum, constants and the
+mathematics that keeps appearing. Press <kbd>E</kbd> to open or close it,
+<kbd>Esc</kbd> to close, and type in the box to filter.
+
+It knows where you are. Each section declares the topics it belongs to, each
+demo already declares its own, and the sections that match are opened and
+flagged. Nothing on the demo side had to be added for that to work.
+
+The sheet is eight Markdown files in `web/content/equations/`, discovered the
+same way demos are: the filename gives the order and the slug, the front matter
+gives the title and the topics. Adding a section means adding a file. There is
+also a plain [/equations](/equations) page, which prints properly.
+
 ## Adding a demo
 
 Copy `src/playground/demos/_template/` to a new folder, fill in four things —

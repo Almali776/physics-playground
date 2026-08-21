@@ -1,0 +1,19 @@
+{# The equation sheet body, shared by the slide-out drawer and the standalone
+   /equations page. Sections relevant to the current demo are opened; the rest
+   stay collapsed but present, so nobody has to leave the page to look
+   something up. #}
+{% set has_relevant = sections | selectattr('1') | list | length > 0 %}
+{% for section, relevant in sections %}
+<details class="sheet-section"
+         data-slug="{{ section.slug }}"
+         data-title="{{ section.title }}"
+         {% if force_open or relevant or (not has_relevant and loop.first) %}open{% endif %}>
+  <summary class="sheet-section__summary">
+    <span class="sheet-section__title">{{ section.title }}</span>
+    {% if relevant %}<span class="sheet-section__flag">on topic</span>{% endif %}
+  </summary>
+  <div class="prose sheet-section__body">
+    {{ section.html | safe }}
+  </div>
+</details>
+{% endfor %}

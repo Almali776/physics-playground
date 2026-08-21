@@ -59,11 +59,14 @@ def test_render_inline_drops_the_wrapping_paragraph() -> None:
 
 
 def test_every_shipped_document_renders() -> None:
-    """A broken .md must fail here, not in front of a lecture theatre."""
+    """A broken .md, or a formula the converter chokes on, must fail here -
+    not in front of a lecture theatre."""
     from playground.config import PACKAGE_ROOT
     from playground.web import documents
 
     files = list(PACKAGE_ROOT.rglob("*.md"))
     assert files
     for path in files:
-        assert documents.load(path).html
+        html = documents.load(path).html
+        assert html
+        assert "math-error" not in html, f"{path.name} contains unparsable LaTeX"

@@ -18,7 +18,7 @@ from playground import __version__
 from playground.config import STATIC_DIR, TEMPLATE_DIR, settings
 from playground.core.demo import Demo
 from playground.registry import registry
-from playground.web import documents
+from playground.web import documents, equations
 from playground.web.stream import run_demo_stream
 
 log = logging.getLogger(__name__)
@@ -55,6 +55,11 @@ def create_app() -> FastAPI:
 
     _register_routes(app)
     return app
+
+
+def _split_topics(raw: str) -> list[str]:
+    """Parse the ``?topics=a,b`` the drawer sends from a demo page."""
+    return [topic.strip() for topic in raw.split(",") if topic.strip()]
 
 
 def _require_demo(slug: str) -> Demo:
@@ -95,6 +100,32 @@ def _register_routes(app: FastAPI) -> None:
     @app.get("/api/demos")
     async def api_demos() -> JSONResponse:
         return JSONResponse([demo.as_dict() for demo in registry()])
+
+    @app.get("/equations", response_class=HTMLResponse)
+    async def equation_sheet(request: Request, topics: str = "") -> HTMLResponse:
+        """The whole sheet as a page, for reading or printing."""
+        return templates.TemplateResponse(
+            request,
+            "equations.html",
+            {
+                "sections": equations.for_topics(_split_topics(topics)),
+                "hide_equation_sheet": True,
+            },
+        )
+
+    @app.get("/api/equations", response_class=HTMLResponse)
+    async def equation_sheet_fragment(request: Request, topics: str = "") -> HTMLResponse:
+        """The sheet as an HTML fragment for the drawer.
+
+        Rendered on the server, marked up for the demo's topics, so the client
+        side of the drawer stays a hundred lines of plumbing with no physics and
+        no equations in it.
+        """
+        return templates.TemplateResponse(
+            request,
+            "_equation_sheet.html",
+            {"sections": equations.for_topics(_split_topics(topics))},
+        )
 
     @app.get("/demos/{slug}", response_class=HTMLResponse)
     async def demo_page(request: Request, slug: str) -> HTMLResponse:

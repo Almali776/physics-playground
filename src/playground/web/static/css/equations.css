@@ -1,0 +1,183 @@
+/* The equation sheet: a slide-out drawer on every page, and a standalone page
+   at /equations for reading or printing. */
+
+/* --- the tab that opens it --------------------------------------------- */
+
+.sheet-toggle {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  padding: .6rem .7rem .6rem .6rem;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px 0 0 8px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  writing-mode: vertical-rl;
+}
+.sheet-toggle__mark { font-size: 1.05rem; writing-mode: horizontal-tb; }
+.sheet-toggle:hover { filter: brightness(1.08); }
+.sheet-toggle[aria-expanded="true"] { opacity: 0; pointer-events: none; }
+
+@media (max-width: 700px) {
+  .sheet-toggle { top: auto; bottom: 1rem; transform: none; writing-mode: horizontal-tb; border-radius: 8px 0 0 8px; }
+}
+
+/* --- the drawer --------------------------------------------------------- */
+
+.sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 50;
+  width: min(460px, 94vw);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: -12px 0 34px rgba(10, 14, 22, .18);
+  /* visibility (not just transform) so the panel leaves the tab order when
+     closed, without needing the hidden attribute that would kill the slide. */
+  visibility: hidden;
+  transform: translateX(100%);
+  transition: transform .22s ease, visibility .22s;
+}
+.sheet.is-open { visibility: visible; transform: translateX(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet { transition: none; }
+}
+
+.sheet__header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .5rem .6rem;
+  padding: .9rem 1rem .8rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.sheet__title { margin: 0; font-size: 1rem; letter-spacing: -.01em; align-self: center; }
+.sheet__close {
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.sheet__close:hover { color: var(--ink); border-color: var(--accent); }
+.sheet__filter {
+  grid-column: 1 / -1;
+  font: inherit;
+  font-size: .88rem;
+  padding: .35rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.sheet__full {
+  grid-column: 1 / -1;
+  font-size: .76rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  justify-self: end;
+}
+.sheet__full:hover { color: var(--accent); }
+
+.sheet__body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .5rem 1rem 3rem;
+  flex: 1;
+}
+.sheet__loading, .sheet__empty {
+  color: var(--ink-faint);
+  font-size: .88rem;
+  padding: 1rem 0;
+}
+
+/* --- sections ----------------------------------------------------------- */
+
+.sheet-section { border-bottom: 1px solid var(--line); }
+.sheet-section:last-child { border-bottom: 0; }
+.sheet-section[hidden] { display: none; }
+
+.sheet-section__summary {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .7rem .2rem;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: .93rem;
+}
+.sheet-section__summary::-webkit-details-marker { display: none; }
+.sheet-section__summary::before {
+  content: "▸";
+  color: var(--ink-faint);
+  font-size: .8rem;
+  transition: transform .15s ease;
+}
+.sheet-section[open] > .sheet-section__summary::before { transform: rotate(90deg); }
+
+.sheet-section__flag {
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: .1rem .4rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--measured) 18%, transparent);
+  color: var(--measured);
+}
+
+.sheet-section__body {
+  font-family: var(--sans);
+  font-size: .88rem;
+  max-width: none;
+  padding: 0 0 .8rem .2rem;
+}
+.sheet-section__body h3 {
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 1.1rem 0 .4rem;
+}
+.sheet-section__body ul { margin: 0; padding-left: 1.1rem; }
+.sheet-section__body li { margin: .42rem 0; line-height: 1.5; }
+.sheet-section__body li[hidden] { display: none; }
+.sheet-section__body math { font-size: 1.02em; }
+.sheet-section__body table { font-size: .82rem; margin: .5rem 0 .9rem; }
+.sheet-section__body td, .sheet-section__body th { padding: .3rem .5rem; }
+
+/* --- the standalone page ------------------------------------------------ */
+
+.sheet-page { max-width: 900px; margin: 0 auto; }
+.sheet-page__body { margin-top: 1.5rem; }
+.sheet-page .sheet-section__body { font-size: .95rem; columns: 1; }
+.sheet-page .sheet-section__summary { font-size: 1.1rem; padding: .9rem .2rem; }
+
+@media print {
+  .site-header, .site-footer, .sheet-toggle, .sheet { display: none !important; }
+  .sheet-section__body { display: block !important; }
+}

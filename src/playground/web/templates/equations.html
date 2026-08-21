@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{# hide_equation_sheet comes from the route: the drawer would be redundant on
+   the page that is already the sheet. #}
+{% block title %}Equation sheet &mdash; Physics Playground{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/css/equations.css">
+{% endblock %}
+
+{% block content %}
+<article class="sheet-page">
+  <header class="demo__header">
+    <h1>Equation sheet</h1>
+    <p class="demo__tagline">
+      The formulas an undergraduate course leans on, in one place. The same
+      sheet is available from the button on the right of every page, without
+      leaving the demo you are working on.
+    </p>
+  </header>
+
+  <div class="sheet-page__body">
+    {# Everything open here: this page is meant to be read straight through,
+       and to print with nothing hidden. #}
+    {% with force_open = true %}{% include "_equation_sheet.html" %}{% endwith %}
+  </div>
+</article>
+{% endblock %}

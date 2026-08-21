@@ -93,6 +93,15 @@ priority 28 — below `normalize_whitespace`, which strips the markers that
 protect stashed HTML, and above `fenced_code`, so that maths inside code blocks
 stays code. That number is load-bearing; there is a test for it.
 
+**The equation sheet is discovered, not wired.** `web/equations.py` reads
+`web/content/equations/*.md` exactly the way `registry.py` reads demo packages:
+the filename carries order and slug, the front matter carries title and topics.
+Relevance is an intersection between a section's `topics` and a demo's, so
+neither side had to learn about the other — adding a demo does not touch the
+sheet, and adding a section does not touch any demo. The drawer's contents are
+rendered server-side and fetched on first open, which keeps the client code to
+plumbing and keeps every equation in exactly one place.
+
 **No credentials, no database, no bulk data.** Demos generate their data at
 runtime. If a demo ever needs a secret it belongs in an environment variable
 read in `config.py`, with `.env` untracked. A demo that needs a database has

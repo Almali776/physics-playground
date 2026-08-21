@@ -16,6 +16,7 @@
     </a>
     <nav class="site-nav">
       <a href="/">Demos</a>
+      <a href="/equations">Equations</a>
       <a href="/about">How this works</a>
     </nav>
   </header>
@@ -23,6 +24,33 @@
   <main class="site-main">
     {% block content %}{% endblock %}
   </main>
+
+  {% if not hide_equation_sheet %}
+  {# The equation sheet is available from every page. Its contents are fetched
+     on first open, so a page that never needs it never pays for it. #}
+  <button type="button" class="sheet-toggle" id="equation-sheet-toggle"
+          aria-expanded="false" aria-controls="equation-sheet"
+          title="Equation sheet (press E)">
+    <span class="sheet-toggle__mark" aria-hidden="true">&Sigma;</span>
+    <span class="sheet-toggle__text">Equations</span>
+  </button>
+
+  <aside class="sheet" id="equation-sheet" aria-label="Equation sheet" aria-hidden="true"
+         data-topics="{{ demo.topics | join(',') if demo is defined else '' }}">
+    <header class="sheet__header">
+      <h2 class="sheet__title">Equation sheet</h2>
+      <button type="button" class="sheet__close" data-role="close" aria-label="Close equation sheet">&times;</button>
+      <input type="search" class="sheet__filter" data-role="filter" placeholder="Filter&hellip;"
+             aria-label="Filter equations" autocomplete="off">
+      <a class="sheet__full" href="/equations">Full page &rarr;</a>
+    </header>
+    <div class="sheet__body" data-role="body">
+      <p class="sheet__loading">Loading&hellip;</p>
+    </div>
+  </aside>
+  <link rel="stylesheet" href="/static/css/equations.css">
+  <script type="module" src="/static/js/equation-sheet.js"></script>
+  {% endif %}
 
   <footer class="site-footer">
     <p>

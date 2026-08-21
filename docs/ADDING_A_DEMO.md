@@ -71,6 +71,14 @@ Readout(key="pressure_measured", label="Pressure, measured",
     Showing a quantity computed two independent ways, and letting the student
     watch them agree, is the single most useful thing these demos do.
 
+`topics` on the demo does double duty: it labels the card on the index page
+*and* decides which sections of the equation sheet open when a student is on
+your page. Use the same words the sheet uses — `mechanics`, `kinematics`,
+`gravitation`, `oscillations`, `waves`, `optics`, `thermodynamics`,
+`statistical mechanics`, `transport`, `electromagnetism`, `relativity`,
+`quantum mechanics` — or add a matching `topics:` entry to a section in
+`web/content/equations/`.
+
 Finally, export it — this is the only name the registry looks for:
 
 ```python

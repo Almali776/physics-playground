@@ -51,6 +51,7 @@ src/playground/
   registry.py             discovers demos automatically - no list to maintain
   web/                    FastAPI app, templates, Markdown->HTML, WebSocket loop
     content/              site-level prose (index, about)
+      equations/          the equation sheet: one Markdown file per section
     static/               shared CSS and vanilla-JS modules; no build step
     templates/            Jinja2 templates; generic, never demo-specific
   demos/
@@ -97,6 +98,23 @@ list to edit and no build step to run. See `docs/ADDING_A_DEMO.md`.
 3. Thirty times a second the server advances the physics in NumPy and sends a
    snapshot; the browser draws it.
 4. Moving a knob sends one small JSON message back. Nothing reloads.
+
+## The equation sheet
+
+Every page carries a slide-out reference sheet (the tab on the right, or press
+<kbd>E</kbd>; <kbd>Esc</kbd> closes it, and the box at the top filters it).
+Eight sections — mechanics, oscillations and waves, thermodynamics,
+electromagnetism, relativity, quantum, constants and units, and the mathematics
+that keeps coming up — around 320 equations in all.
+
+It opens on whatever is relevant: each section declares its topics in front
+matter, each demo already declares its own, and the matching sections are opened
+and flagged "on topic". No demo had to be changed for that to work.
+
+Sections are Markdown files in `src/playground/web/content/equations/`,
+discovered like demos are: `30-thermodynamics.md` becomes section `thermodynamics`
+at position 30. Adding a section is adding a file. `/equations` serves the whole
+sheet as a page, laid out to print.
 
 ## Documentation
 
