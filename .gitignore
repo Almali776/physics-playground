@@ -1,0 +1,31 @@
+# --- Python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- Local environment ----------------------------------------------------
+# Nothing is installed on the host; these exist only if someone breaks that rule.
+.venv/
+venv/
+
+# --- Secrets / local config ----------------------------------------------
+# This project ships no credentials. If that ever changes, they live here and
+# never in git. Commit `.env.example` instead.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Data -----------------------------------------------------------------
+# Demos generate their data at runtime. Nothing large belongs in this repo.
+data/
+*.h5
+*.npz
+
+# --- Editors / OS ---------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store

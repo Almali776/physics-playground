@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ demo.title }} &mdash; Physics Playground{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/css/demo.css">
+{% if demo.static_dir %}
+<link rel="stylesheet" href="/demos/{{ demo.slug }}/static/{{ demo.slug }}.css">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<article class="demo">
+
+  <header class="demo__header">
+    <h1>{{ demo.title }}</h1>
+    <p class="demo__tagline">{{ demo.tagline | md_inline | safe }}</p>
+    {% if has_notes %}
+    <a class="demo__notes-link" href="/demos/{{ demo.slug }}/notes">Instructor notes &rarr;</a>
+    {% endif %}
+  </header>
+
+  <!-- The stage and the panel are both filled in by /static/js/demo-page.js
+       from the spec below; no demo-specific markup lives in this template. -->
+  <section class="stage-layout">
+    <div class="stage">
+      <canvas id="stage" class="stage__canvas" width="960" height="620"
+              aria-label="Live view of the {{ demo.title }} simulation"></canvas>
+      <div class="stage__status" id="connection-status" role="status">connecting…</div>
+      <div class="stage__extra" id="demo-extra"></div>
+    </div>
+
+    <aside class="panel">
+      <div class="panel__transport">
+        <button type="button" id="btn-pause" class="button" aria-pressed="false">Pause</button>
+        <button type="button" id="btn-reset" class="button button--quiet">Reset</button>
+      </div>
+      <div id="control-panel" class="panel__controls"></div>
+      <div id="readout-panel" class="panel__readouts"></div>
+    </aside>
+  </section>
+
+  {% if explanation %}
+  <section class="prose demo__explanation">
+    {{ explanation.html | safe }}
+  </section>
+  {% endif %}
+
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script id="demo-spec" type="application/json">{{ spec | tojson }}</script>
+<script type="module" src="/static/js/demo-page.js"></script>
+{% endblock %}

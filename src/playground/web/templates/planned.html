@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ demo.title }} (planned) &mdash; Physics Playground{% endblock %}
+
+{% block content %}
+<article class="demo">
+  <header class="demo__header">
+    <span class="card__status card__status--planned">planned</span>
+    <h1>{{ demo.title }}</h1>
+    <p class="demo__tagline">{{ demo.tagline | md_inline | safe }}</p>
+  </header>
+
+  <div class="notice">
+    <strong>This one is not built yet.</strong>
+    The write-up below is the specification for it. Building it means adding a
+    single package under <code>src/playground/demos/</code> &mdash; see
+    <a href="/about">How this works</a>.
+  </div>
+
+  {% if explanation %}
+  <section class="prose">
+    {{ explanation.html | safe }}
+  </section>
+  {% endif %}
+</article>
+{% endblock %}

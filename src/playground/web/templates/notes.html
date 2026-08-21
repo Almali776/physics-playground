@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Instructor notes: {{ demo.title }}{% endblock %}
+
+{% block content %}
+<article class="demo">
+  <header class="demo__header">
+    <p class="eyebrow"><a href="/demos/{{ demo.slug }}">&larr; {{ demo.title }}</a></p>
+    <h1>Instructor notes</h1>
+    <p class="demo__tagline">
+      What this demo is for, what it gets right, and where it lies to you.
+    </p>
+  </header>
+
+  <section class="prose">
+    {{ document.html | safe }}
+  </section>
+</article>
+{% endblock %}

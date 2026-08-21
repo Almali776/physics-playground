@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Physics Playground{% endblock %}
+
+{% block content %}
+<section class="prose intro">
+  {{ intro.html | safe }}
+</section>
+
+<section class="demo-grid" aria-label="Available demonstrations">
+  {% for demo in ready %}
+  <a class="card card--ready" href="/demos/{{ demo.slug }}">
+    <span class="card__status card__status--ready">ready</span>
+    <h2 class="card__title">{{ demo.title }}</h2>
+    <p class="card__tagline">{{ demo.tagline | md_inline | safe }}</p>
+    <ul class="tags">
+      {% for topic in demo.topics %}<li>{{ topic }}</li>{% endfor %}
+    </ul>
+  </a>
+  {% endfor %}
+
+  {% for demo in planned %}
+  <a class="card card--planned" href="/demos/{{ demo.slug }}">
+    <span class="card__status card__status--planned">planned</span>
+    <h2 class="card__title">{{ demo.title }}</h2>
+    <p class="card__tagline">{{ demo.tagline | md_inline | safe }}</p>
+    <ul class="tags">
+      {% for topic in demo.topics %}<li>{{ topic }}</li>{% endfor %}
+    </ul>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

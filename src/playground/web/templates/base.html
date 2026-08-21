@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Physics Playground{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/site.css">
+  {% block head %}{% endblock %}
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>⚛️</text></svg>">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand__mark">⚛</span>
+      <span class="brand__text">Physics Playground</span>
+    </a>
+    <nav class="site-nav">
+      <a href="/">Demos</a>
+      <a href="/about">How this works</a>
+    </nav>
+  </header>
+
+  <main class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      Physics Playground v{{ version }} &mdash; undergraduate demonstrations.
+      Every explanation on this site is a Markdown file compiled when you loaded the page.
+    </p>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

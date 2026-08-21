@@ -1,0 +1,33 @@
+# Compose file for the development container.
+#
+# Driven exclusively through the Makefile at the repo root:
+#   make build / make up / make down
+#
+# Note the bind mount: ../src is mounted read-only into the image, so Python
+# code can be edited on the host and picked up by uvicorn --reload without a
+# rebuild. Read-only is deliberate - the container must never write into the
+# developer's working tree.
+
+name: physics-playground
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: physics-playground:dev
+    container_name: physics-playground
+    ports:
+      - "${PLAYGROUND_PORT:-8000}:8000"
+    volumes:
+      - ../src:/app/src:ro
+      - ../tests:/app/tests:ro
+    environment:
+      PLAYGROUND_ENV: development
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
