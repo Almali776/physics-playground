@@ -22,9 +22,9 @@ Admonitions are available for the two blocks worth standardising:
     control — a demo that is only watched teaches much less than one that is
     bet against.
 
-## Where this model stops being honest
+## Where this model breaks down
 
-Every demo should end with this section. State what the model assumes, what it
-gets wrong, and which knob would expose the lie if it went far enough. A
-simulation that never admits its limits is teaching the wrong lesson about
-simulations.
+Every demo should end with this section. State what the model assumes, the range
+over which those assumptions hold, and which knob would push it outside that
+range. A write-up that never states the limits of its model teaches the wrong
+lesson about simulations.

@@ -4,7 +4,7 @@ title: Physics Playground
 
 # Physics Playground
 
-Small, honest demonstrations of physical concepts for undergraduates. Each one
+Small, self-contained demonstrations of physical concepts for undergraduates. Each one
 runs a real simulation on the server and draws it in your browser — no
 pre-recorded animations, no numbers typed in by hand.
 

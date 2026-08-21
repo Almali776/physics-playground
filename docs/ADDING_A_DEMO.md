@@ -113,9 +113,11 @@ compiled to MathML on the server. `!!! note` and `!!! exercise` blocks are
 styled. `content/notes.md` is optional and gets its own page linked from the
 demo.
 
-Every explanation should end with a section saying where the model stops being
-honest. A simulation that never admits its limits teaches the wrong lesson about
-simulations.
+Every explanation should end with a section — "Where this model breaks down" —
+giving the assumptions, the range over which they hold, and which control takes
+the model outside it. Describe a model in terms of validity, not virtue: it is
+accurate or applicable over a domain, and breaks down beyond it. A write-up that
+never states the limits of its model teaches the wrong lesson about simulations.
 
 ## 6. Test the physics
 

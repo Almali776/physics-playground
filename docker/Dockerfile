@@ -17,7 +17,9 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 # Dependencies first so that editing source never invalidates this layer.
-COPY requirements.txt /app/requirements.txt
+# The build context is the repository root, so this path is docker/-relative to
+# the repo, not to this file.
+COPY docker/requirements.txt /app/requirements.txt
 RUN pip install --requirement /app/requirements.txt
 
 # Baked-in copy of the source. In development this is shadowed by the bind

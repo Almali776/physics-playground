@@ -44,8 +44,10 @@ Dockerfile changes.
 
 ```
 Makefile                  the single entry point
-docker/                   Dockerfile + compose file; all dependencies live here
-requirements.txt          installed into the image, never onto the host
+docker/                   everything about the environment, and nothing else
+  Dockerfile              the image
+  compose.yaml            the dev container and its bind mounts
+  requirements.txt        installed into the image, never onto the host
 src/playground/
   core/                   the framework: Demo, Control, Readout, Simulation, units
   registry.py             discovers demos automatically - no list to maintain
