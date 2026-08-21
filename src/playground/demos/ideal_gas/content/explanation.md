@@ -75,8 +75,65 @@ mechanical, and the thermodynamics follows.
 | Number of atoms | $N$ | $P$ scales with $N$ at fixed $V$ and $T$ |
 | Temperature | Rescales all speeds towards the target | Atoms visibly speed up; the histogram widens and shifts right |
 | Gas | The atomic mass $m$ | Heavier atoms move *slower* at the same $T$ — and give the same $P$ |
+| Atom size | How much room the atoms take up | Nothing, until they get big. Then $PV$ leaves $Nk_BT$. |
 | Thermostat | Whether the walls conduct heat | Off: compressing the gas heats it |
 | Atom–atom collisions | Whether atoms see each other at all | Almost nothing happens to $P$. See below. |
+
+## Squeezing the box at constant temperature
+
+With the thermostat on, compressing the gas is an *isothermal* process: the
+walls carry away exactly the heat the piston puts in, and $T$ stays where you
+set it. Watch the temperature readout while you drag the piston — it does not
+move. That means
+
+$$ PV = Nk_BT = \text{constant} $$
+
+so as $V$ falls, $P$ rises in exact proportion, and the product does not budge.
+Both large numbers under the box should sit on top of each other from one end of
+the slider to the other. Boyle's law is not a separate fact to memorise; it is
+the ideal gas law with two of its four symbols held still.
+
+Switch the thermostat **off** and the same compression becomes *adiabatic*: no
+heat leaves, the piston's work has nowhere to go but the atoms, and $T$ climbs.
+Now $PV$ rises — because $Nk_BT$ rose with it. The two sides still agree. They
+always agree; what changes is whether $T$ was allowed to move.
+
+## When the ideal gas law stops working
+
+Drag **atom size** up to 0.19 nm — argon's real van der Waals radius — and watch
+what happens to the ratio under the box. It leaves 1.00, and it gets worse the
+harder you squeeze. Nothing about $N$, $V$ or $T$ has changed. The ideal gas law
+is simply no longer true, for a reason worth knowing:
+
+**An ideal gas is one whose particles occupy no space.** Real ones do. A disk of
+radius $r$ denies its neighbours the area around it, so the gas has less room
+than the box suggests, and the pressure is higher than $Nk_BT/V$ by a factor
+that grows with the fraction $\phi$ of the box the atoms cover:
+
+$$ \frac{PV}{Nk_BT} = 1 + 2\phi + \ldots $$
+
+That is the two-dimensional ancestor of the $b$ in van der Waals' equation,
+
+$$ \left(P + \frac{an^2}{V^2}\right)(V - nb) = nRT $$
+
+where $b$ subtracts the space the molecules take up. (These atoms have no
+attraction, so nothing here produces the $a$ term.)
+
+The "box covered by atoms" readout is the whole story in one number. At the
+default it reads well under 1% and the ideal prediction is right to within the
+noise. Push it past a few per cent and the ideal prediction visibly fails —
+while the **hard-disk prediction**, which knows about $\phi$, keeps tracking the
+measurement to better than a per cent. Two predictions, one measurement, and you
+can see exactly which assumption broke.
+
+!!! note "The last per cent: a small box has a lot of wall"
+    Even with the atoms shrunk, a residual of a percent or two survives, and it
+    is not a bug. An atom's *centre* cannot approach a wall closer than its own
+    radius, so the space available to the gas is slightly smaller than the box
+    it is measured against. That correction scales as $r/L$ — the ratio of an
+    atom to the box — so in a real container it is around $10^{-8}$ and utterly
+    invisible. Here the box is about a hundred atoms wide, which is the price of
+    being able to see individual atoms at all.
 
 ## Two things worth being surprised by
 
@@ -127,13 +184,20 @@ sentence are doing work.
     6. Switch collisions **off**, compress hard, and watch the measured pressure
        sit stubbornly above the prediction. Explain the gap before switching
        collisions back on — then time how long the gap takes to close.
+    7. Note the ratio, then drag **atom size** from 0.06 to 0.19 nm with
+       everything else fixed. Predict from $1 + 2\phi$ what the ratio should
+       become, using the "box covered by atoms" readout for $\phi$, and check
+       it. Then compress and watch the disagreement grow.
 
-## Where this model stops being honest
+## Where this model breaks down
 
 It is two-dimensional; the box is a flat tray, so "volume" is an area, and the
-familiar $\frac{3}{2}k_BT$ is a $k_BT$. Real atoms are not hard disks, and at
-high density they attract each other — which is what the van der Waals equation
-exists to repair, and what the compression knob will *never* show you here.
+familiar $\frac{3}{2}k_BT$ is a $k_BT$. Real atoms are not hard disks: they
+attract each other at a distance, which is what the $a$ term in van der Waals'
+equation exists to repair and what this model will *never* show you, at any
+setting. The atoms are also drawn smaller than argon really is, because a box
+small enough to show you individual atoms is too small to hold real ones without
+their size mattering — that trade-off is now a slider rather than a secret.
 Quoting the pressure in megapascals also requires attributing a depth to a flat
 box; the write-up in the [instructor notes](notes) says exactly what was assumed.
 

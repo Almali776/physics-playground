@@ -33,7 +33,7 @@ def average_pressure(gas: IdealGasSimulation, picoseconds: float = 200.0) -> flo
     carries real sampling noise - roughly 10% with a few hundred atoms. That
     fluctuation is physics, not a defect (it is one of the things the demo
     teaches), but a test that asserts on one instantaneous reading is a test
-    that will fail on a Tuesday. Averaging is the honest way to sharpen it.
+    that will fail on a Tuesday. Averaging is the correct way to sharpen it.
     """
     samples = []
     for _ in range(int(picoseconds)):

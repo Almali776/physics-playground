@@ -54,24 +54,77 @@ def test_measured_pressure_obeys_the_ideal_gas_law(gas: IdealGasSimulation) -> N
     assert measured == pytest.approx(ideal_pressure(gas), rel=TOLERANCE)
 
 
-def test_hard_disks_push_the_pressure_slightly_above_ideal(gas: IdealGasSimulation) -> None:
-    """With collisions on the gas is no longer ideal, and it shows.
+def test_pv_is_constant_under_isothermal_compression(gas: IdealGasSimulation) -> None:
+    """The claim the demo is named after, and the one it must not fluff.
 
-    Finite-sized disks exclude volume from one another, so the measured pressure
-    sits above Nk_BT/V - the first term of the virial expansion, and the reason
-    van der Waals needed a correction.
+    Squeeze the box at fixed N and fixed T and PV must not move. This is a
+    regression test: the demo originally gave the atoms their real van der Waals
+    radii, which in a box this small made them cover a tenth of it, and PV rose
+    17% across the compression while the page insisted it was showing an ideal
+    gas.
+    """
+    gas.apply_controls({"particle_count": 120, "temperature": 300.0, "box_width": 20.0})
+    settle(gas, 120.0)
+    wide = average_pressure(gas, 200.0) * gas.area()
+    assert gas.temperature() == pytest.approx(300.0, rel=0.03)
+
+    gas.apply_controls({"box_width": 8.0})
+    settle(gas, 200.0)
+    narrow = average_pressure(gas, 200.0) * gas.area()
+
+    assert gas.temperature() == pytest.approx(300.0, rel=0.03)
+    assert narrow / wide == pytest.approx(1.0, rel=0.06)
+
+
+def test_the_default_gas_is_ideal_to_within_the_noise(gas: IdealGasSimulation) -> None:
+    """At the default atom size the residual non-ideality must be invisible."""
+    gas.apply_controls({"particle_count": 120, "temperature": 300.0, "box_width": 20.0})
+    assert gas.packing_fraction() < 0.01
+    assert gas.hard_disk_factor() < 1.03
+
+
+def test_hard_disks_push_the_pressure_above_ideal(gas: IdealGasSimulation) -> None:
+    """Give the atoms their real size and the gas stops being ideal.
+
+    Finite disks exclude area from one another, so the measured pressure climbs
+    above Nk_BT/V. This is the first term of the virial expansion, and the
+    reason van der Waals needed a correction.
     """
     gas.apply_controls(
-        {"particle_count": 260, "temperature": 300.0, "box_width": 12.0, "collisions": True}
+        {"particle_count": 260, "temperature": 300.0, "box_width": 12.0, "atom_size": 0.19}
     )
     settle(gas)
 
-    measured = average_pressure(gas, 120.0)
-    ideal = ideal_pressure(gas)
-    # The leading correction is 1 + 2*phi with phi the area fraction, about 15%
-    # here; the measurement should sit clearly above ideal but in that region.
-    assert measured > ideal * 1.10
-    assert measured < ideal * 1.80
+    measured = average_pressure(gas, 150.0)
+    assert measured > ideal_pressure(gas) * 1.20
+
+
+def test_the_hard_disk_prediction_explains_the_deviation(gas: IdealGasSimulation) -> None:
+    """Whenever the ideal law fails here, the demo must be able to say why.
+
+    Nk_BT/V times the hard-disk factor should track the measurement across the
+    whole range of atom sizes - including the sizes where the ideal prediction
+    is out by a third.
+    """
+    for size in (0.06, 0.12, 0.19):
+        gas.apply_controls(
+            {"particle_count": 200, "temperature": 300.0, "box_width": 12.0, "atom_size": size}
+        )
+        settle(gas, 150.0)
+        measured = average_pressure(gas, 150.0)
+        predicted = ideal_pressure(gas) * gas.hard_disk_factor()
+        assert measured == pytest.approx(predicted, rel=0.08), f"atom size {size} nm"
+
+
+def test_species_changes_mass_but_not_ideality(gas: IdealGasSimulation) -> None:
+    """Size and mass are separate knobs, so switching gas cannot smuggle in a
+    change of packing fraction that the student would read as a change in the
+    physics."""
+    gas.apply_controls({"particle_count": 120, "species": "he", "atom_size": 0.08})
+    light = gas.packing_fraction()
+
+    gas.apply_controls({"species": "kr"})
+    assert gas.packing_fraction() == pytest.approx(light)
 
 
 def test_boyle_halving_the_volume_doubles_the_pressure(gas: IdealGasSimulation) -> None:

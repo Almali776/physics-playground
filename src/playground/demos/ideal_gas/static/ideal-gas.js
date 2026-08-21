@@ -112,7 +112,10 @@ export function createRenderer({ canvas, extra }) {
 
     // Atoms.
     const { x, y, speed } = data.particles;
-    const radius = Math.max(data.radius * scale, 1.6);
+    // Drawn at their true size, so "the atoms take up no room" is something you
+    // can see rather than something you are told. The floor only stops the very
+    // smallest setting from becoming invisible.
+    const radius = Math.max(data.radius * scale, 1.2);
     for (let i = 0; i < x.length; i += 1) {
       context.beginPath();
       context.arc(left + x[i] * scale, top + (data.box.height - y[i]) * scale, radius, 0, Math.PI * 2);

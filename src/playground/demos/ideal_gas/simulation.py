@@ -60,6 +60,27 @@ PISTON_SPEED = 0.25
 #: Fixed height of the container, in nm. Only the width is under student control.
 BOX_HEIGHT = 16.0
 
+#: Hard-sphere radius of an atom, in nm, and the single most important number in
+#: this file.
+#:
+#: An ideal gas is one whose particles occupy no space. Give the atoms their real
+#: van der Waals radii (argon is 0.188 nm) in a box this small and they cover 4%
+#: of it at the default settings and 11% when compressed - at which point the gas
+#: is measurably *not* ideal: $PV$ climbs 17% during an isothermal compression,
+#: and the demo disproves the law it is named after.
+#:
+#: There is no way around that trade-off, only a choice about where to sit on it.
+#: Both corrections (see `hard_disk_factor`) depend on the atoms' size *in
+#: pixels*, because the packing fraction and the surface-to-area ratio are both
+#: dimensionless - making the box bigger in nm changes nothing. At this radius
+#: the atoms are a couple of pixels across, the gas is ideal to under 2%, and the
+#: residual is smaller than the sampling noise on the pressure itself.
+#:
+#: The size is a control, so a student can wind it up to argon's real 0.19 nm and
+#: watch the ideal gas law break in a way the hard-disk readout predicts to
+#: better than one per cent.
+DEFAULT_ATOM_RADIUS = 0.06
+
 #: Impulse is collected in windows this long (ps) before being folded into the
 #: running average; a single frame contains far too few wall hits to mean
 #: anything.
@@ -69,8 +90,8 @@ PRESSURE_WINDOW = 0.5
 #: rate, and a rate has to be counted over a while: at these densities a box
 #: delivers a few tens of wall impacts per picosecond, so averaging over ~20 ps
 #: is what brings the sampling noise down to a few per cent. Shorter looks
-#: responsive and reports nonsense; longer is honest but feels dead under the
-#: student's hand.
+#: responsive and reports nonsense; longer is more accurate but feels dead under
+#: the student's hand.
 PRESSURE_TAU = 30.0
 
 #: Berendsen coupling time, in ps.
@@ -87,7 +108,8 @@ class IdealGasSimulation(Simulation):
 
         # --- settings, all replaced by apply_controls() before first use ---
         self._species = "ar"
-        self._mass, self._radius = NOBLE_GASES["ar"][1], NOBLE_GASES["ar"][2]
+        self._mass = NOBLE_GASES["ar"][1]
+        self._radius = DEFAULT_ATOM_RADIUS
         self._target_temperature = 300.0
         self._target_width = 20.0
         self._collisions = True
@@ -122,6 +144,8 @@ class IdealGasSimulation(Simulation):
             self._target_temperature = float(np.clip(values["temperature"], 5.0, 2000.0))
         if "box_width" in values:
             self._target_width = float(np.clip(values["box_width"], 6.0, 26.0))
+        if "atom_size" in values:
+            self._radius = float(np.clip(values["atom_size"], 0.03, 0.30))
         if "collisions" in values:
             self._collisions = bool(values["collisions"])
         if "thermostat" in values:
@@ -152,6 +176,7 @@ class IdealGasSimulation(Simulation):
         pressure_measured = self._pressure / NOMINAL_DEPTH_NM * PRESSURE_TO_MPA
         pressure_ideal_2d = count * BOLTZMANN * temperature / area if area else 0.0
         pressure_ideal = pressure_ideal_2d / NOMINAL_DEPTH_NM * PRESSURE_TO_MPA
+        pressure_real = pressure_ideal * self.hard_disk_factor()
 
         speeds = np.linalg.norm(self._velocities, axis=1) if count else np.zeros(0)
         v_rms = float(np.sqrt(np.mean(speeds**2))) if count else 0.0
@@ -173,6 +198,8 @@ class IdealGasSimulation(Simulation):
                 "temperature": round(temperature, 1),
                 "pressure_measured": round(pressure_measured, 3),
                 "pressure_ideal": round(pressure_ideal, 3),
+                "pressure_real": round(pressure_real, 3),
+                "packing": round(100.0 * self.packing_fraction(), 2),
                 "particle_count": count,
                 "area": round(area, 1),
                 "density": round(count / area, 3) if area else 0.0,
@@ -355,17 +382,64 @@ class IdealGasSimulation(Simulation):
         """Measured pressure in u/ps^2 (force per unit length)."""
         return self._pressure
 
+    def packing_fraction(self) -> float:
+        """Fraction of the container actually covered by atoms.
+
+        The one number that says how far from ideal this gas is. An ideal gas
+        has zero; everything below is an expansion in this quantity.
+        """
+        area = self.area()
+        if area <= 0.0:
+            return 0.0
+        return len(self._positions) * math.pi * self._radius**2 / area
+
+    def hard_disk_factor(self) -> float:
+        """The compressibility factor $Z = PV/Nk_BT$ for disks of finite size.
+
+        Two corrections, both of which vanish as the atoms shrink:
+
+        * **Excluded area.** Disks cannot overlap, so each one denies its
+          neighbours a patch of the box. Henderson's equation of state,
+          $Z = (1 + \\phi^2/8)/(1 - \\phi)^2$, is accurate for hard disks well
+          past any density reachable here. This is the two-dimensional ancestor
+          of the $b$ in van der Waals.
+        * **Wall exclusion.** A disk's *centre* cannot come closer to the wall
+          than its radius, so the centres live in a slightly smaller box than
+          the one whose area and perimeter the pressure is divided by.
+
+        Multiply $Nk_BT/A$ by this and you get the pressure the walls actually
+        feel - to better than a per cent, which is why the demo can show it
+        beside the measurement and let the student judge.
+        """
+        phi = self.packing_fraction()
+        excluded = (1.0 + phi * phi / 8.0) / (1.0 - phi) ** 2 if phi < 0.9 else 1.0
+
+        radius = self._radius
+        inner_width = max(self._width - 2 * radius, 1e-9)
+        inner_height = max(BOX_HEIGHT - 2 * radius, 1e-9)
+        wall = (self.area() / (inner_width * inner_height)) * (
+            (inner_width + inner_height) / (self._width + BOX_HEIGHT)
+        )
+        return excluded * wall
+
     # -- Set-up -------------------------------------------------------------
 
     def _set_species(self, key: str) -> None:
+        """Change the gas. This sets the *mass* only.
+
+        Size is a separate control, because size is the thing that decides
+        whether the gas is ideal and mass is the thing that decides how fast it
+        moves. Tangling them would mean switching from helium to krypton
+        silently changed the ideality of the gas as well as its speed, and the
+        student would have no way to tell the two effects apart.
+        """
         if key not in NOBLE_GASES or key == self._species:
             return
-        _, mass, radius = NOBLE_GASES[key]
+        mass = NOBLE_GASES[key][1]
         # Keep the temperature, not the speeds: a heavier atom at the same
         # temperature simply moves more slowly.
         temperature = self.temperature()
         self._species = key
-        self._radius = radius
         if len(self._velocities) and temperature > 0.0:
             self._velocities *= math.sqrt(self._mass / mass)
         self._mass = mass

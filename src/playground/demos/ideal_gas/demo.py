@@ -85,6 +85,25 @@ class IdealGasDemo(SimulationDemo):
                 ),
             ),
             Control(
+                key="atom_size",
+                label="Atom size",
+                kind="slider",
+                minimum=0.03,
+                maximum=0.25,
+                step=0.01,
+                default=0.06,
+                unit="nm",
+                group="Assumptions",
+                help=(
+                    "An ideal gas is one whose particles take up no room at all. "
+                    "At the default the atoms cover well under 1% of the box and the "
+                    "law holds to within the noise. Wind this up to 0.19 nm - argon's "
+                    "real van der Waals radius - and watch P·V climb above Nk_BT with "
+                    "N, V and T all untouched. That gap is the ancestor of van der "
+                    "Waals' b."
+                ),
+            ),
+            Control(
                 key="thermostat",
                 label="Thermostat (isothermal)",
                 kind="toggle",
@@ -140,6 +159,29 @@ class IdealGasDemo(SimulationDemo):
                 digits=3,
                 origin="predicted",
                 help="Nk_BT/V, straight from the ideal gas law. Compare it with the line above.",
+            ),
+            Readout(
+                key="pressure_real",
+                label="Pressure, hard-disk prediction",
+                unit="MPa",
+                digits=3,
+                origin="predicted",
+                help=(
+                    "What the law predicts once the atoms are allowed to occupy space. "
+                    "Identical to the ideal prediction when they are small; the one the "
+                    "measurement follows when they are not."
+                ),
+            ),
+            Readout(
+                key="packing",
+                label="Box covered by atoms",
+                unit="%",
+                digits=2,
+                origin="setting",
+                help=(
+                    "How far this gas is from ideal. An ideal gas sits at zero: "
+                    "every deviation from PV = Nk_BT below is an expansion in this number."
+                ),
             ),
             Readout(
                 key="temperature",

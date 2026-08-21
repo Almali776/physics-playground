@@ -70,6 +70,53 @@ Waals wrote down two correction terms rather than one.
   keen student may notice the gas near the piston is briefly hotter than the gas
   far from it. That is real physics, not a bug.
 
+## Atom size: the one setting that decides whether this is an ideal gas
+
+This deserves flagging before you teach with the demo, because it is the place
+where a molecular dynamics simulation and a textbook quietly disagree.
+
+An ideal gas is one whose particles occupy no volume. A simulation you can
+*watch* needs particles a few pixels across. Those two requirements fight, and
+the fight is not resolvable by choosing a bigger box: the packing fraction
+$\phi = N\pi r^2 / A$ and the surface term $r/L$ are both dimensionless, so
+scaling the whole system changes nothing. Only the atoms' size **in pixels**
+matters.
+
+Give the atoms argon's real van der Waals radius of 0.188 nm and they cover 4%
+of the default box and 11% of the fully compressed one. The measured pressure
+then exceeds $Nk_BT/V$ by 12% and 30% respectively, and an isothermal
+compression raises $PV$ by 17% — in a demo whose entire claim is that $PV$ does
+not move. That was the demo's original default, and it was wrong.
+
+The default is now 0.06 nm: the atoms are about two pixels across, cover under
+1% of the box, and the residual deviation is under 2% — smaller than the
+sampling noise on the pressure. The size is a slider, so the failure can be
+produced on demand.
+
+The demo reports two predictions beside the measurement:
+
+* **Ideal**, $Nk_BT/V$.
+* **Hard-disk**, $Nk_BT/V \times Z$, where the compressibility factor combines
+  Henderson's hard-disk equation of state,
+  $Z_{\text{ex}} = (1 + \phi^2/8)/(1-\phi)^2$, with the wall-exclusion factor
+  described below. This tracks the measurement to better than 1% at every atom
+  size the slider reaches, so when the ideal law fails the demo can say by how
+  much and why.
+
+**Wall exclusion.** A disk's centre cannot come within $r$ of a wall, so the
+centres occupy $(W - 2r)(H - 2r)$ while the pressure is divided by the full area
+and perimeter. This raises the measured wall pressure by roughly
+$1 + 2r(1/W + 1/H) - 4r/(W+H)$, about 0.7% at the default. It is a genuine
+surface effect that vanishes as $r/L$, so it is around $10^{-8}$ in a real
+container and only visible here because the box is a hundred atoms wide. Worth
+mentioning to any student who asks why the ratio is not exactly 1.000 — the
+answer is "because this box is very small", not "because the code is wrong".
+
+**Mass and size are deliberately separate controls.** Switching from helium to
+krypton changes only the mass. If it also changed the radius, the pressure would
+shift for two reasons at once and the beautiful cancellation in the mass
+argument would be buried under an excluded-volume effect.
+
 ## Assumptions behind the displayed units
 
 Simulation units are molecular: nanometres, picoseconds, unified mass units, so
@@ -106,6 +153,10 @@ to the box, and should be encouraged to notice that.
 
 * Have students verify $P \propto 1/V$ by recording six points and plotting
   $P$ against $1/V$ — the readouts are stable enough for a real graph.
+* Repeat that plot with the atoms at 0.19 nm. The straight line bends, and
+  fitting $P(V - Nb)= Nk_BT$ recovers a $b$ close to the area a disk excludes.
+  This is a genuine measurement of a van der Waals coefficient from first
+  principles, and it takes about ten minutes.
 * Ask for the ratio $\gamma$ from an adiabatic compression: in 2D, $PV^\gamma$
   is constant with $\gamma = 2$ for a monatomic gas. The demo can be pushed to
   test this, and it is a genuinely non-obvious prediction.
